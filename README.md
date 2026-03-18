@@ -1,59 +1,79 @@
-# 🏗 Scaffold-ETH 2
+# ChainChart V1 — Natural Language On-Chain Analytics
 
-<h4 align="center">
-  <a href="https://docs.scaffoldeth.io">Documentation</a> |
-  <a href="https://scaffoldeth.io">Website</a>
-</h4>
+Ask plain English questions about CLAWD token on-chain activity and get AI-rendered charts. $1/query.
 
-🧪 An open-source, up-to-date toolkit for building decentralized applications (dapps) on the Ethereum blockchain. It's designed to make it easier for developers to create and deploy smart contracts and build user interfaces that interact with those contracts.
+## What It Does
 
-> [!NOTE]
-> 🤖 Scaffold-ETH 2 is AI-ready! It has everything agents need to build on Ethereum. Check `.agents/`, `.claude/`, `.opencode` or `.cursor/` for more info.
+ChainChart V1 covers **ERC20 Transfer events only** — burns, transfers, and holder activity for the CLAWD token on Base.
 
-⚙️ Built using NextJS, RainbowKit, Wagmi, Viem, and Typescript.
+Type a query like:
+- "Show daily CLAWD burn volume over the last 30 days"
+- "Top 10 CLAWD holders by transfer volume this week"
+- "CLAWD transfers per hour for the last 24 hours"
 
-- 🪝 **[Custom hooks](https://docs.scaffoldeth.io/hooks/)**: Collection of React hooks wrapper around [wagmi](https://wagmi.sh/) to simplify interactions with smart contracts with typescript autocompletion.
-- 🧱 [**Components**](https://docs.scaffoldeth.io/components/): Collection of common web3 components to quickly build your frontend.
-- 🔥 **Burner Wallet & Local Faucet**: Quickly test your application with a burner wallet and local faucet.
-- 🔐 **Integration with Wallet Providers**: Connect to different wallet providers and interact with the Ethereum network.
+Get back a chart rendered as a PNG.
 
-![Debug Contracts tab](https://github.com/scaffold-eth/scaffold-eth-2/assets/55535804/b237af0c-5027-4849-a5c1-2e31495cccb1)
+## Architecture
 
-## Requirements
+- **Frontend:** Scaffold-ETH 2 (Next.js) — single-page app
+- **AI:** OpenAI API parses natural language → structured chart spec
+- **Data:** Alchemy `alchemy_getAssetTransfers` for CLAWD transfer data
+- **Charts:** chart.js + node-canvas (with SVG fallback)
+- **Cache:** Vercel KV, 15-min TTL keyed by query hash
+- **Payment:** $1 flat per chart via x402 (USDC/ETH) or CLAWD burn
 
-Before you begin, you need to install the following tools:
+### Payment Split
+- 80% burned / to ecosystem
+- 20% to creator wallet (`0xC99F74bC7c065d8c51BD724Da898d44F775a8a19`)
 
-- [Node (>= v20.18.3)](https://nodejs.org/en/download/)
-- Yarn ([v1](https://classic.yarnpkg.com/en/docs/install/) or [v2+](https://yarnpkg.com/getting-started/install))
-- [Git](https://git-scm.com/downloads)
+## Stack
 
-## Quickstart
+- Scaffold-ETH 2 / Next.js
+- Base (Chain ID 8453)
+- Alchemy RPC
+- OpenAI API (gpt-4o-mini)
+- chart.js + chartjs-node-canvas
+- Vercel KV (cache + replay protection)
 
-To get started with Scaffold-ETH 2, follow the steps below:
+## Setup
 
-1. Install dependencies if it was skipped in CLI:
-
-```
-cd my-dapp-example
+```bash
+git clone https://github.com/clawdbotatg/cv-1773729731883.git
+cd cv-1773729731883
 yarn install
 ```
-2. Start your NextJS app:
 
+Copy env:
+```bash
+cp packages/nextjs/.env.example packages/nextjs/.env.local
+# Fill in your API keys
 ```
+
+Run:
+```bash
 yarn start
 ```
 
-Visit your app on: `http://localhost:3000`. You can interact with your smart contract using the `Debug Contracts` page. You can tweak the app config in `packages/nextjs/scaffold.config.ts`.
+## Environment Variables
 
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_ALCHEMY_API_KEY` | Yes | Alchemy API key |
+| `NEXT_PUBLIC_BASE_RPC` | Yes | Base RPC URL |
+| `ALCHEMY_BASE_RPC` | Yes | Server-side Alchemy RPC |
+| `OPENAI_API_KEY` | Yes | OpenAI API key for inference |
+| `KV_REST_API_URL` | Production | Vercel KV URL |
+| `KV_REST_API_TOKEN` | Production | Vercel KV token |
 
-## Documentation
+## Contracts
 
-Visit our [docs](https://docs.scaffoldeth.io) to learn how to start building with Scaffold-ETH 2.
+None. This is a zero-contract, AI-powered micro-service.
 
-To know more about its features, check out our [website](https://scaffoldeth.io).
+## CLAWD Token
 
-## Contributing to Scaffold-ETH 2
+- Address: `0x9f86dB9fc6f7c9408e8Fda3Ff8ce4e78ac7a6b07`
+- Chain: Base (8453)
 
-We welcome contributions to Scaffold-ETH 2!
+## License
 
-Please see [CONTRIBUTING.MD](https://github.com/scaffold-eth/scaffold-eth-2/blob/main/CONTRIBUTING.md) for more information and guidelines for contributing to Scaffold-ETH 2.
+MIT
