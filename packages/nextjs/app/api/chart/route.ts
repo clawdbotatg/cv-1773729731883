@@ -9,7 +9,7 @@ import { DEAD_ADDRESS } from "~~/lib/constants";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { query, paymentMethod, paymentProof } = body;
+    const { query, paymentMethod, paymentProof, burnTxHash, creatorTxHash } = body;
 
     if (!query || typeof query !== "string" || query.length > 500) {
       return NextResponse.json({ error: "Invalid query (max 500 chars)" }, { status: 400 });
@@ -26,6 +26,8 @@ export async function POST(req: NextRequest) {
     const paymentResult = await verifyPayment({
       method: paymentMethod || "x402",
       txHash: paymentProof,
+      burnTxHash,
+      creatorTxHash,
       token: paymentProof,
     });
 

@@ -21,5 +21,5 @@ export const ALLOWED_FIELDS = [
 // Out-of-scope topics
 export const OUT_OF_SCOPE_KEYWORDS = [
   "liquidity", "LP", "pool", "swap", "DEX", "uniswap", "aerodrome",
-  "price", "market cap", "volume",
+  "price", "market cap", "trading volume",
 ];
